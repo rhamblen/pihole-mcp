@@ -63,3 +63,41 @@ Then connect your MCP client directly (no `mcp-remote` proxy needed):
 ```json
 { "mcpServers": { "pihole": { "url": "http://<host>:8383/mcp" } } }
 ```
+
+## Networking
+
+`pihole-mcp` runs on a Docker **bridge** network and publishes its port to the
+host. Whether it can reach a given Pi-hole depends on where that Pi-hole sits
+relative to this container:
+
+- **Pi-hole on a different host** (its own LAN IP) — reachable normally, no
+  special setup.
+- **Pi-hole on the _same host_, attached to a macvlan / `br0` network** — a
+  bridge container **cannot** reach a macvlan container on the same host (Linux
+  macvlan isolation). Calls fail with `connect EHOSTUNREACH <ip>:80`. Fix it at
+  the host level, not by changing the base URL:
+  - **Unraid:** Settings → Docker → **"Host access to custom networks" =
+    Enabled**. This creates a macvlan shim so the host — and bridge containers
+    routed through it — can reach macvlan containers. If Unraid warns about
+    macvlan stability, switch **"Docker custom network type"** to **ipvlan**.
+  - **Plain Docker:** add a macvlan shim interface on the host with a route to
+    the macvlan subnet.
+
+> **Do not "dual-home"** `pihole-mcp` by also attaching it to the macvlan
+> network. Joining macvlan moves the container's default gateway off the bridge,
+> so replies to the published host port take an asymmetric path and the endpoint
+> stops responding (health check still passes internally, but the port refuses
+> or times out from outside). Keep `pihole-mcp` **bridge-only** and use the host
+> shim above.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `connect EHOSTUNREACH <ip>:80` | Network path to the Pi-hole is blocked — commonly same-host bridge↔macvlan isolation. Not a password problem. | See [Networking](#networking). |
+| `auth failed: password incorrect` | The Pi-hole rejected the exact string sent. Passwords are read from the secret file (or a `<NAME>_PASSWORD` env var, which **overrides** the file) **once at startup** and `.trim()`-ed. | Verify the value first: `curl -sk -X POST http://<ip>/api/auth -H 'content-type: application/json' -d '{"password":"..."}'` → expect `"valid":true`. Then put that exact string in the secret file and **recreate** the container so it re-reads. |
+| Password looks right in the file but is still rejected | Single-file bind-mounted secrets go **stale** when replaced by an editor (the running container is pinned to the old inode), and the server caches the password at startup. | Recreate — don't just edit/restart: `docker rm -f pihole-mcp && docker compose up -d`. Confirm what the container actually reads with `docker exec pihole-mcp cat /run/secrets/<name>_password`. |
+
+> Base URLs must be the Pi-hole **root** (e.g. `http://198.51.100.10`). The
+> server appends `/api/auth` and the other v6 API paths itself — do **not** point
+> a base URL at `/admin` or `/admin/login`.

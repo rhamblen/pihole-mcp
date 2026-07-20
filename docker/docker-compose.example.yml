@@ -6,6 +6,12 @@
 # Passwords: the server reads /run/secrets/<instance>_password (lowercase
 # instance name) natively — no entrypoint shim needed. Env var
 # <NAME>_PASSWORD takes precedence if set.
+#
+# Networking: keep this container bridge-only (as below). If a target Pi-hole
+# runs on the SAME host on a macvlan/br0 network, a bridge container can't reach
+# it (EHOSTUNREACH) — enable a host macvlan shim (Unraid: Settings -> Docker ->
+# "Host access to custom networks"), do NOT attach this container to macvlan.
+# See docs/Deployment.md ("Networking" / "Troubleshooting").
 
 services:
   pihole-mcp:
