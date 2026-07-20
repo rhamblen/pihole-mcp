@@ -4,15 +4,15 @@
   "title": "Pi-hole MCP Server",
   "description": "MCP server for Pi-hole v6 API — manage multiple instances: queries, lists, groups, stats",
   "repository": {
-    "url": "https://github.com/ranklancer/pihole-mcp",
+    "url": "https://github.com/rhamblen/pihole-mcp",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@ranklancer/pihole-mcp",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "transport": {
         "type": "stdio"
       },

@@ -7,6 +7,8 @@
 
 An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that gives AI assistants like **Claude** full control over your [Pi-hole v6](https://pi-hole.net) DNS ad-blocker - query logs, allow/deny lists, group management, gravity reload, and stats. Designed from day one for **multi-instance deployments**: manage one or many Pi-hole instances from a single MCP endpoint.
 
+> **About this fork** — forked from [ranklancer/pihole-mcp](https://github.com/ranklancer/pihole-mcp) (all credit to the original author for the Pi-hole client, multi-instance config, and tool design). This fork fixes a fatal HTTP transport bug — the upstream server created a single stateful `StreamableHTTPServerTransport` at startup, which accepts exactly one `initialize` for its lifetime; every subsequent client (including the second `initialize` that proxies like `mcp-remote` always send) was rejected with `-32600 Invalid Request: Server already initialized`, so no tools ever registered. The server now handles each request with a fresh stateless server/transport pair, migrates to the modern `McpServer`/`registerTool` API (proper JSON Schema for all tool inputs), and publishes a prebuilt image to GHCR via GitHub Actions.
+
 ## Why?
 
 Pi-hole's admin API is powerful but cumbersome to script against. This MCP server turns every Pi-hole API action into a tool that any MCP-compatible AI assistant can call directly. Instead of clicking through the admin UI or writing curl commands, just ask your AI to check what's being blocked, allowlist a domain, or compare stats across instances.
@@ -27,8 +29,16 @@ Perfect for **homelabbers** running multiple Pi-holes (primary + secondary, or p
 
 ### Docker (recommended)
 
+Prebuilt multi-arch images (amd64/arm64) are published to GHCR on every release:
+
 ```bash
-git clone https://github.com/ranklancer/pihole-mcp.git
+docker pull ghcr.io/rhamblen/pihole-mcp:latest   # or a version tag, e.g. :0.3.0
+```
+
+Or build from source:
+
+```bash
+git clone https://github.com/rhamblen/pihole-mcp.git
 cd pihole-mcp
 cp .env.example .env
 # Edit .env with your Pi-hole URL(s) and password(s)
@@ -131,7 +141,7 @@ npx -y supergateway --streamableHttp http://localhost:3031/mcp
 
 ```bash
 curl http://localhost:3031/health
-# {"ok":true,"service":"pihole-mcp","version":"0.2.0"}
+# {"ok":true,"service":"pihole-mcp","version":"0.3.0"}
 ```
 
 ## Development
@@ -156,4 +166,4 @@ npm start       # Run the server
 
 ## License
 
-MIT
+MIT — original work © [ranklancer](https://github.com/ranklancer); see [LICENSE](LICENSE).

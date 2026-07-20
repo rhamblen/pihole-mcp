@@ -1,6 +1,6 @@
 {
   "name": "@ranklancer/pihole-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for Pi-hole v6 API — multi-instance DNS ad-blocker management for AI assistants",
   "mcpName": "io.github.ranklancer/pihole-mcp",
   "private": false,
@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/ranklancer/pihole-mcp.git"
+    "url": "https://github.com/rhamblen/pihole-mcp.git"
   },
   "scripts": {
     "build": "tsc",
