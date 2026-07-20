@@ -1,11 +1,21 @@
+# Build context is the repo root; the Dockerfile lives at docker/Dockerfile
+# and only COPYs package*.json, tsconfig.json, and src/. Everything else is
+# excluded to keep the context small.
 node_modules/
 dist/
 .git/
 .gitignore
+.gitattributes
 .env
 *.env.local
+**/.env
 secrets/
+docs/
+docker/
+.github/
 README.md
+CHANGELOG.md
+VERSION
 LICENSE
 .vscode/
 .idea/

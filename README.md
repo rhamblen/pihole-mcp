@@ -7,7 +7,7 @@
 
 An [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) server that gives AI assistants like **Claude** full control over your [Pi-hole v6](https://pi-hole.net) DNS ad-blocker - query logs, allow/deny lists, group management, gravity reload, and stats. Designed from day one for **multi-instance deployments**: manage one or many Pi-hole instances from a single MCP endpoint.
 
-> **About this fork** — forked from [ranklancer/pihole-mcp](https://github.com/ranklancer/pihole-mcp) (all credit to the original author for the Pi-hole client, multi-instance config, and tool design). This fork fixes a fatal HTTP transport bug — the upstream server created a single stateful `StreamableHTTPServerTransport` at startup, which accepts exactly one `initialize` for its lifetime; every subsequent client (including the second `initialize` that proxies like `mcp-remote` always send) was rejected with `-32600 Invalid Request: Server already initialized`, so no tools ever registered. The server now handles each request with a fresh stateless server/transport pair, migrates to the modern `McpServer`/`registerTool` API (proper JSON Schema for all tool inputs), and publishes a prebuilt image to GHCR via GitHub Actions.
+> **About this fork** — forked from [ranklancer/pihole-mcp](https://github.com/ranklancer/pihole-mcp) (all credit to the original author for the Pi-hole client, multi-instance config, and tool design). This fork fixes a fatal HTTP transport bug that stopped any `mcp-remote` client from registering tools, migrates to the modern `McpServer`/`registerTool` API, and publishes a prebuilt image to GHCR. See [docs/Transport-Fix.md](docs/Transport-Fix.md) for the root cause and fix.
 
 ## Why?
 
@@ -35,21 +35,23 @@ Prebuilt multi-arch images (amd64/arm64) are published to GHCR on every release:
 docker pull ghcr.io/rhamblen/pihole-mcp:latest   # or a version tag, e.g. :0.3.0
 ```
 
-Or build from source:
+Or deploy with Compose (files live under [`docker/`](docker)):
 
 ```bash
-git clone https://github.com/rhamblen/pihole-mcp.git
-cd pihole-mcp
+cd docker
 cp .env.example .env
-# Edit .env with your Pi-hole URL(s) and password(s)
+# Edit .env with your Pi-hole instance names and base URL(s)
 
 mkdir -p secrets
-echo "your-pihole-password" > secrets/pihole_password
+printf '%s' 'your-pihole-password' > secrets/pihole_password
 chmod 600 secrets/pihole_password
 
 cp docker-compose.example.yml docker-compose.yml
 docker compose up -d
 ```
+
+See [docs/Deployment.md](docs/Deployment.md) for the full guide, including
+building from source (`docker build -f docker/Dockerfile .`).
 
 ### Node.js
 
@@ -64,7 +66,7 @@ npm start
 
 ## Configuration
 
-All configuration is via environment variables. See [`.env.example`](.env.example) for the full reference.
+All configuration is via environment variables. See [`docker/.env.example`](docker/.env.example) for a template and [docs/Configuration.md](docs/Configuration.md) for the full reference.
 
 ### Single Instance
 
@@ -157,6 +159,13 @@ npm start       # Run the server
 - Node.js >= 20
 - Pi-hole v6 with API access enabled
 - Network connectivity to your Pi-hole instance(s)
+
+## Documentation
+
+- [docs/Deployment.md](docs/Deployment.md) — Docker/GHCR deployment with secrets
+- [docs/Configuration.md](docs/Configuration.md) — environment variables and instances
+- [docs/Transport-Fix.md](docs/Transport-Fix.md) — the bug this fork fixes
+- [CHANGELOG.md](CHANGELOG.md) — release history
 
 ## Related Projects
 

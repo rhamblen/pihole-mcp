@@ -1,7 +1,7 @@
 # Example Docker Compose for pihole-mcp
 #
-# Copy to docker-compose.yml, create a .env from .env.example,
-# and create secrets files (or use env vars directly).
+# This file lives in docker/. Copy it to docker-compose.yml, create a .env
+# from docker/.env.example, and create the secrets files (or use env vars).
 #
 # Passwords: the server reads /run/secrets/<instance>_password (lowercase
 # instance name) natively — no entrypoint shim needed. Env var
@@ -10,10 +10,12 @@
 services:
   pihole-mcp:
     image: ghcr.io/rhamblen/pihole-mcp:latest
-    # To build locally instead of pulling the prebuilt image:
+    # To build locally instead of pulling the prebuilt image. The build
+    # context is the repo root (one level up), where package.json and src/
+    # live; the Dockerfile stays under docker/:
     # build:
-    #   context: .
-    #   dockerfile: Dockerfile
+    #   context: ..
+    #   dockerfile: docker/Dockerfile
     container_name: pihole-mcp
     environment:
       NODE_ENV: production

@@ -1,8 +1,12 @@
 node_modules/
 dist/
+
+# Secrets / environment (real values never committed; examples live in docker/)
 .env
+**/.env
 *.env.local
 secrets/
+docker/secrets/
 
 # Editor
 .vscode/
